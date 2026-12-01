@@ -1,12 +1,14 @@
+
 <?php
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -30,19 +32,27 @@ class User extends Authenticatable
         ];
     }
 
-    public function mahasiswa()
+    /**
+     * Relasi ke data mahasiswa.
+     */
+    public function mahasiswa(): HasOne
     {
         return $this->hasOne(Mahasiswa::class, 'user_id');
     }
 
-    public function dosen()
+    /**
+     * Relasi ke data dosen.
+     */
+    public function dosen(): HasOne
     {
         return $this->hasOne(Dosen::class, 'user_id');
     }
 
-    public function auditLogs()
+    /**
+     * Relasi ke riwayat aktivitas.
+     */
+    public function auditLogs(): HasMany
     {
         return $this->hasMany(AuditLog::class, 'user_id');
     }
-
 }
