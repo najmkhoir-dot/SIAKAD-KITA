@@ -37,7 +37,7 @@ class Frs extends Model
         return $this->belongsTo(PeriodeAkademik::class, 'periode_akademik_id');
     }
 
-    public function dosenPenyetuju(): BelongsTo
+    public function dosenWali(): BelongsTo
     {
         return $this->belongsTo(Dosen::class, 'disetujui_oleh');
     }
