@@ -1,4 +1,3 @@
-<?php
 
 <!DOCTYPE html>
 <html lang="id">
@@ -9,7 +8,7 @@
 </head>
 <body>
 
-    <h1>Login SIAKAD-KITA</h1>
+<h1>Login SIAKAD-KITA</h1>
 
 @if (session('success'))
     <p>{{ session('success') }}</p>

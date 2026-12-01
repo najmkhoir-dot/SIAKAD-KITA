@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             ProgramStudiSeeder::class,
             PeriodeAkademikSeeder::class,
             AdminSeeder::class,
+            PenggunaUjiSeeder::class,
         ]);
     }
 }
