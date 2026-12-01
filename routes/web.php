@@ -1,7 +1,9 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Admin\ProgramStudiController;
 
 /*
 |--------------------------------------------------------------------------
@@ -10,15 +12,11 @@ use App\Http\Controllers\AuthController;
 */
 
 Route::middleware('guest')->group(function () {
-
-    // Menampilkan halaman login
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
 
-    // Memproses login
     Route::post('/login', [AuthController::class, 'login'])
         ->name('login.process');
-
 });
 
 /*
@@ -29,16 +27,10 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
 
-    // Proses logout
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 
-    /*
-    |--------------------------------------------------------------------------
-    | Dashboard Admin
-    |--------------------------------------------------------------------------
-    */
-
+    // Dashboard Admin dan Master Data
     Route::middleware('role:admin')
         ->prefix('admin')
         ->name('admin.')
@@ -48,14 +40,14 @@ Route::middleware('auth')->group(function () {
                 return view('dashboard.admin');
             })->name('dashboard');
 
+            // CRUD Program Studi
+            Route::resource('program-studi', ProgramStudiController::class)
+                ->parameters([
+                    'program-studi' => 'programStudi',
+                ]);
         });
 
-    /*
-    |--------------------------------------------------------------------------
-    | Dashboard Dosen
-    |--------------------------------------------------------------------------
-    */
-
+    // Dashboard Dosen
     Route::middleware('role:dosen')
         ->prefix('dosen')
         ->name('dosen.')
@@ -64,15 +56,9 @@ Route::middleware('auth')->group(function () {
             Route::get('/dashboard', function () {
                 return view('dashboard.dosen');
             })->name('dashboard');
-
         });
 
-    /*
-    |--------------------------------------------------------------------------
-    | Dashboard Mahasiswa
-    |--------------------------------------------------------------------------
-    */
-
+    // Dashboard Mahasiswa
     Route::middleware('role:mahasiswa')
         ->prefix('mahasiswa')
         ->name('mahasiswa.')
@@ -81,7 +67,5 @@ Route::middleware('auth')->group(function () {
             Route::get('/dashboard', function () {
                 return view('dashboard.mahasiswa');
             })->name('dashboard');
-
         });
-
 });
