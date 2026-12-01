@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,45 +6,55 @@
     <title>Login - SIAKAD-KITA</title>
 </head>
 <body>
-
 <h1>Login SIAKAD-KITA</h1>
+<p>Silakan masuk menggunakan akun Anda.</p>
 
 @if (session('success'))
-    <p>{{ session('success') }}</p>
+    <div style="color: green;">
+        {{ session('success') }}
+    </div>
 @endif
 
 @if ($errors->any())
-    @foreach ($errors->all() as $error)
-        <p style="color: red;">{{ $error }}</p>
-    @endforeach
+    <div style="color: red;">
+        <ul>
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
 @endif
 
-<form action="{{ route('login.process') }}" method="POST">
+<form method="POST" action="{{ route('login.process') }}">
     @csrf
 
     <div>
-        <label for="email">Email</label>
+        <label for="email">Email</label><br>
         <input
-            type="email"
             id="email"
+            type="email"
             name="email"
             value="{{ old('email') }}"
             required
+            autofocus
         >
     </div>
 
+    <br>
+
     <div>
-        <label for="password">Password</label>
+        <label for="password">Password</label><br>
         <input
-            type="password"
             id="password"
+            type="password"
             name="password"
             required
         >
     </div>
 
+    <br>
+
     <button type="submit">Login</button>
 </form>
-
 </body>
 </html>

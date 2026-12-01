@@ -13,12 +13,25 @@ class RoleMiddleware
         Closure $next,
         string ...$roles
     ): Response {
-        if (!$request->user()) {
+        $user = $request->user();
+
+        if (!$user) {
             return redirect()->route('login');
         }
 
-        if (!in_array($request->user()->role, $roles, true)) {
-            abort(403, 'Kamu tidak memiliki akses ke halaman ini.');
+        $userRole = strtolower(trim((string) $user->role));
+        $allowedRoles = array_map(
+            static fn (string $role): string => strtolower(trim($role)),
+            $roles
+        );
+
+        if (!in_array($userRole, $allowedRoles, true)) {
+            return match ($userRole) {
+                'admin' => redirect()->route('admin.dashboard'),
+                'dosen' => redirect()->route('dosen.dashboard'),
+                'mahasiswa' => redirect()->route('mahasiswa.dashboard'),
+                default => abort(403, 'Kamu tidak memiliki akses ke halaman ini.'),
+            };
         }
 
         return $next($request);

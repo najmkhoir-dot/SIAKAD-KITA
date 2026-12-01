@@ -1,71 +1,53 @@
-
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\ProgramStudiController;
+use App\Http\Controllers\AuthController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| Route untuk Pengguna yang Belum Login
-|--------------------------------------------------------------------------
-*/
+Route::get('/', function (Request $request) {
+    $user = $request->user();
 
-Route::middleware('guest')->group(function () {
-    Route::get('/login', [AuthController::class, 'showLogin'])
-        ->name('login');
+    if (!$user) {
+        return redirect()->route('login');
+    }
 
-    Route::post('/login', [AuthController::class, 'login'])
-        ->name('login.process');
+    return match (strtolower(trim((string) $user->role))) {
+        'admin' => redirect()->route('admin.dashboard'),
+        'dosen' => redirect()->route('dosen.dashboard'),
+        'mahasiswa' => redirect()->route('mahasiswa.dashboard'),
+        default => redirect()->route('login'),
+    };
 });
 
-/*
-|--------------------------------------------------------------------------
-| Route untuk Pengguna yang Sudah Login
-|--------------------------------------------------------------------------
-*/
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.process');
+});
 
 Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::post('/logout', [AuthController::class, 'logout'])
-        ->name('logout');
-
-    // Dashboard Admin dan Master Data
     Route::middleware('role:admin')
         ->prefix('admin')
         ->name('admin.')
         ->group(function () {
-
-            Route::get('/dashboard', function () {
-                return view('dashboard.admin');
-            })->name('dashboard');
-
-            // CRUD Program Studi
+            Route::get('/dashboard', fn () => view('dashboard.admin'))->name('dashboard');
             Route::resource('program-studi', ProgramStudiController::class)
-                ->parameters([
-                    'program-studi' => 'programStudi',
-                ]);
+                ->parameters(['program-studi' => 'programStudi']);
         });
 
-    // Dashboard Dosen
     Route::middleware('role:dosen')
         ->prefix('dosen')
         ->name('dosen.')
         ->group(function () {
-
-            Route::get('/dashboard', function () {
-                return view('dashboard.dosen');
-            })->name('dashboard');
+            Route::get('/dashboard', fn () => view('dashboard.dosen'))->name('dashboard');
         });
 
-    // Dashboard Mahasiswa
     Route::middleware('role:mahasiswa')
         ->prefix('mahasiswa')
         ->name('mahasiswa.')
         ->group(function () {
-
-            Route::get('/dashboard', function () {
-                return view('dashboard.mahasiswa');
-            })->name('dashboard');
+            Route::get('/dashboard', fn () => view('dashboard.mahasiswa'))->name('dashboard');
         });
 });

@@ -2,24 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    /**
-     * Menampilkan halaman login.
-     */
     public function showLogin(): View
     {
         return view('auth.login');
     }
 
-    /**
-     * Memproses login pengguna.
-     */
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
@@ -31,14 +26,25 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             $user = Auth::user();
+            $role = strtolower(trim((string) ($user?->role ?? '')));
 
-            return match ($user->role) {
+            Log::info('SIAKAD DEBUG: Login berhasil', [
+                'user_id' => $user?->id,
+                'email' => $user?->email,
+                'role' => $role,
+            ]);
+
+            return match ($role) {
                 'admin' => redirect()->route('admin.dashboard'),
                 'dosen' => redirect()->route('dosen.dashboard'),
                 'mahasiswa' => redirect()->route('mahasiswa.dashboard'),
                 default => $this->logoutInvalidRole($request),
             };
         }
+
+        Log::warning('SIAKAD DEBUG: Login gagal', [
+            'email' => $credentials['email'],
+        ]);
 
         return back()
             ->withErrors([
@@ -47,9 +53,6 @@ class AuthController extends Controller
             ->onlyInput('email');
     }
 
-    /**
-     * Logout pengguna.
-     */
     public function logout(Request $request): RedirectResponse
     {
         Auth::logout();
@@ -57,21 +60,24 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')
+        return redirect()
+            ->route('login')
             ->with('success', 'Kamu berhasil logout.');
     }
 
-    /**
-     * Logout jika role tidak dikenali.
-     */
     private function logoutInvalidRole(Request $request): RedirectResponse
     {
+        Log::warning('SIAKAD DEBUG: Role tidak dikenali', [
+            'user_id' => Auth::id(),
+        ]);
+
         Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')
+        return redirect()
+            ->route('login')
             ->withErrors([
                 'email' => 'Role akun tidak dikenali.',
             ]);
