@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\ProgramStudiController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\PeriodeAkademikController;
+use App\Http\Controllers\Admin\MasterDataController;
 
 Route::get('/', function (Request $request) {
     $user = $request->user();
@@ -35,6 +37,21 @@ Route::middleware('auth')->group(function () {
             Route::get('/dashboard', fn () => view('dashboard.admin'))->name('dashboard');
             Route::resource('program-studi', ProgramStudiController::class)
                 ->parameters(['program-studi' => 'programStudi']);
+
+            Route::resource('periode-akademik', PeriodeAkademikController::class)
+                ->parameters(['periode-akademik' => 'periodeAkademik']);
+
+            Route::resource('dosen', MasterDataController::class)
+                ->parameters(['dosen' => 'record']);
+
+            Route::resource('mahasiswa', MasterDataController::class)
+                ->parameters(['mahasiswa' => 'record']);
+
+            Route::resource('mata-kuliah', MasterDataController::class)
+                ->parameters(['mata-kuliah' => 'record']);
+
+            Route::resource('ruang', MasterDataController::class)
+                ->parameters(['ruang' => 'record']);
         });
 
     Route::middleware('role:dosen')
