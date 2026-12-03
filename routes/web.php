@@ -9,6 +9,7 @@ use App\Http\Controllers\PeminjamanRuangController;
 use App\Http\Controllers\Admin\ProgramStudiController;
 use App\Http\Controllers\Admin\PeriodeAkademikController;
 use App\Http\Controllers\Admin\MasterDataController;
+use App\Http\Controllers\Admin\JadwalController;
 
 /*
 |--------------------------------------------------------------------------
@@ -144,6 +145,20 @@ Route::middleware('auth')->group(function () {
                 PeminjamanRuangController::class,
                 'reject'
             ])->name('peminjaman-ruang.reject');
+
+            Route::resource('jadwal', JadwalController::class);
+
+            Route::get('/pembayaran', [\App\Http\Controllers\Admin\PembayaranAdminController::class, 'index'])
+                ->name('pembayaran.index');
+
+            Route::post('/pembayaran/tagihan', [\App\Http\Controllers\Admin\PembayaranAdminController::class, 'storeTagihan'])
+                ->name('pembayaran.tagihan.store');
+
+            Route::patch('/pembayaran/{id}/setujui', [\App\Http\Controllers\Admin\PembayaranAdminController::class, 'setujui'])
+                ->name('pembayaran.setujui');
+
+            Route::patch('/pembayaran/{id}/tolak', [\App\Http\Controllers\Admin\PembayaranAdminController::class, 'tolak'])
+                ->name('pembayaran.tolak');
         });
 
     /*
@@ -152,15 +167,21 @@ Route::middleware('auth')->group(function () {
     |--------------------------------------------------------------------------
     */
 
-    Route::middleware('role:dosen')
-        ->prefix('dosen')
-        ->name('dosen.')
-        ->group(function () {
+    Route::middleware('role:dosen')->prefix('dosen')->name('dosen.')->group(function () {
+        Route::get('/dashboard', fn () => view('dashboard.dosen'))->name('dashboard');
 
-            Route::get('/dashboard', function () {
-                return view('dashboard.dosen');
-            })->name('dashboard');
-        });
+        Route::get('/jadwal', [\App\Http\Controllers\Dosen\JadwalDosenController::class, 'index'])
+            ->name('jadwal.index');
+
+        Route::get('/frs', [\App\Http\Controllers\Dosen\FrsDosenController::class, 'index'])
+            ->name('frs.index');
+
+        Route::patch('/frs/{id}/setujui', [\App\Http\Controllers\Dosen\FrsDosenController::class, 'setujui'])
+            ->name('frs.setujui');
+
+        Route::patch('/frs/{id}/tolak', [\App\Http\Controllers\Dosen\FrsDosenController::class, 'tolak'])
+            ->name('frs.tolak');
+    });
 
     /*
     |--------------------------------------------------------------------------
@@ -168,13 +189,21 @@ Route::middleware('auth')->group(function () {
     |--------------------------------------------------------------------------
     */
 
-    Route::middleware('role:mahasiswa')
-        ->prefix('mahasiswa')
-        ->name('mahasiswa.')
-        ->group(function () {
+    Route::middleware('role:mahasiswa')->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
+        Route::get('/dashboard', fn () => view('dashboard.mahasiswa'))->name('dashboard');
 
-            Route::get('/dashboard', function () {
-                return view('dashboard.mahasiswa');
-            })->name('dashboard');
-        });
+        Route::get('/jadwal', [\App\Http\Controllers\Mahasiswa\JadwalMahasiswaController::class, 'index'])
+            ->name('jadwal.index');
+        Route::get('/frs', [\App\Http\Controllers\Mahasiswa\FrsMahasiswaController::class, 'index'])
+            ->name('frs.index');
+
+        Route::post('/frs', [\App\Http\Controllers\Mahasiswa\FrsMahasiswaController::class, 'store'])
+            ->name('frs.store');
+
+        Route::get('/pembayaran', [\App\Http\Controllers\Mahasiswa\PembayaranMahasiswaController::class, 'index'])
+            ->name('pembayaran.index');
+
+        Route::post('/pembayaran/{id}', [\App\Http\Controllers\Mahasiswa\PembayaranMahasiswaController::class, 'store'])
+            ->name('pembayaran.store');
+    });
 });

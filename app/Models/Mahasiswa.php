@@ -22,6 +22,7 @@ class Mahasiswa extends Model
         'alamat',
         'no_telepon',
         'angkatan',
+        'semester_aktif',
         'status',
     ];
 
