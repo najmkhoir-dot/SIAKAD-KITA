@@ -4,57 +4,156 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - SIAKAD-KITA</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-container {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            padding: 35px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1f2937;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #6b7280;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 18px;
+        }
+
+        .success-message {
+            background: #dcfce7;
+            color: #166534;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 18px;
+        }
+    </style>
 </head>
+
 <body>
-<h1>Login SIAKAD-KITA</h1>
-<p>Silakan masuk menggunakan akun Anda.</p>
 
-@if (session('success'))
-    <div style="color: green;">
-        {{ session('success') }}
-    </div>
-@endif
+<div class="login-container">
 
-@if ($errors->any())
-    <div style="color: red;">
-        <ul>
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
+    <h1>Login SIAKAD-KITA</h1>
 
-<form method="POST" action="{{ route('login.process') }}">
-    @csrf
+    <p class="subtitle">
+        Silakan masuk menggunakan akun Anda.
+    </p>
 
-    <div>
-        <label for="email">Email</label><br>
-        <input
-            id="email"
-            type="email"
-            name="email"
-            value="{{ old('email') }}"
-            required
-            autofocus
-        >
-    </div>
+    @if (session('success'))
+        <div class="success-message">
+            {{ session('success') }}
+        </div>
+    @endif
 
-    <br>
+    @if ($errors->any())
+        <div class="error-message">
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-    <div>
-        <label for="password">Password</label><br>
-        <input
-            id="password"
-            type="password"
-            name="password"
-            required
-        >
-    </div>
+    <form method="POST" action="{{ route('login.process') }}">
+        @csrf
 
-    <br>
+        <div class="form-group">
+            <label for="email">Email</label>
 
-    <button type="submit">Login</button>
-</form>
+            <input
+                id="email"
+                type="email"
+                name="email"
+                value="{{ old('email') }}"
+                placeholder="Masukkan email"
+                autocomplete="username"
+                required
+                autofocus
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+
+            <input
+                id="password"
+                type="password"
+                name="password"
+                placeholder="Masukkan password"
+                autocomplete="current-password"
+                required
+            >
+        </div>
+
+        <button type="submit">
+            Login
+        </button>
+    </form>
+
+</div>
+
 </body>
 </html>

@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
@@ -22,40 +22,62 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
-
-            $user = Auth::user();
-            $role = strtolower(trim((string) ($user?->role ?? '')));
-
-            Log::info('SIAKAD DEBUG: Login berhasil', [
-                'user_id' => $user?->id,
-                'email' => $user?->email,
-                'role' => $role,
-            ]);
-
-            return match ($role) {
-                'admin' => redirect()->route('admin.dashboard'),
-                'dosen' => redirect()->route('dosen.dashboard'),
-                'mahasiswa' => redirect()->route('mahasiswa.dashboard'),
-                default => $this->logoutInvalidRole($request),
-            };
+        if (!Auth::guard('web')->attempt($credentials)) {
+            return redirect()
+                ->route('login')
+                ->withErrors([
+                    'email' => 'Email atau password tidak sesuai.',
+                ])
+                ->withInput($request->only('email'));
         }
 
-        Log::warning('SIAKAD DEBUG: Login gagal', [
-            'email' => $credentials['email'],
+        $request->session()->regenerate();
+
+        $user = Auth::guard('web')->user();
+
+        if (!$user) {
+            Auth::guard('web')->logout();
+
+            return redirect()
+                ->route('login')
+                ->withErrors([
+                    'email' => 'Autentikasi pengguna gagal.',
+                ]);
+        }
+
+        $role = strtolower(trim((string) $user->role));
+
+        $destinations = [
+            'admin' => 'admin.dashboard',
+            'dosen' => 'dosen.dashboard',
+            'mahasiswa' => 'mahasiswa.dashboard',
+        ];
+
+        if (!isset($destinations[$role])) {
+            Auth::guard('web')->logout();
+
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()
+                ->route('login')
+                ->withErrors([
+                    'email' => 'Role akun tidak dikenali.',
+                ]);
+        }
+
+        Log::info('SIAKAD: Login berhasil', [
+            'user_id' => $user->id,
+            'role' => $role,
+            'session_id' => $request->session()->getId(),
         ]);
 
-        return back()
-            ->withErrors([
-                'email' => 'Email atau password yang dimasukkan salah.',
-            ])
-            ->onlyInput('email');
+        return redirect()->route($destinations[$role]);
     }
 
     public function logout(Request $request): RedirectResponse
     {
-        Auth::logout();
+        Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -63,23 +85,5 @@ class AuthController extends Controller
         return redirect()
             ->route('login')
             ->with('success', 'Kamu berhasil logout.');
-    }
-
-    private function logoutInvalidRole(Request $request): RedirectResponse
-    {
-        Log::warning('SIAKAD DEBUG: Role tidak dikenali', [
-            'user_id' => Auth::id(),
-        ]);
-
-        Auth::logout();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return redirect()
-            ->route('login')
-            ->withErrors([
-                'email' => 'Role akun tidak dikenali.',
-            ]);
     }
 }

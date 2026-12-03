@@ -32,4 +32,8 @@ class Ruang extends Model
     {
         return $this->hasMany(KelasPengganti::class, 'ruang_id');
     }
+    public function peminjaman(): HasMany
+    {
+        return $this->hasMany(PeminjamanRuang::class, 'ruang_id');
+    }
 }
