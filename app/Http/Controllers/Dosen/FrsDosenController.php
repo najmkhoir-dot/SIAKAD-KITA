@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Dosen;
 
+use App\Support\SimulationContext;
+
 use App\Http\Controllers\Controller;
 use App\Models\Dosen;
 use App\Models\Frs;
@@ -11,9 +13,7 @@ class FrsDosenController extends Controller
 {
     public function index()
     {
-        $dosen = Dosen::where('user_id', auth()->id())
-            ->where('status', 'aktif')
-            ->firstOrFail();
+        $dosen = SimulationContext::dosen();
 
         $frs = Frs::with([
             'mahasiswa',
@@ -33,9 +33,7 @@ class FrsDosenController extends Controller
 
     public function setujui($id)
     {
-        $dosen = Dosen::where('user_id', auth()->id())
-            ->where('status', 'aktif')
-            ->firstOrFail();
+        $dosen = SimulationContext::dosen();
 
         $frs = Frs::whereHas('mahasiswa', function ($query) use ($dosen) {
             $query->where('dosen_wali_id', $dosen->id);
@@ -61,9 +59,7 @@ class FrsDosenController extends Controller
             'catatan_penolakan' => ['required', 'string', 'max:1000'],
         ]);
 
-        $dosen = Dosen::where('user_id', auth()->id())
-            ->where('status', 'aktif')
-            ->firstOrFail();
+        $dosen = SimulationContext::dosen();
 
         $frs = Frs::whereHas('mahasiswa', function ($query) use ($dosen) {
             $query->where('dosen_wali_id', $dosen->id);

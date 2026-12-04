@@ -1,14 +1,21 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Tambah Program Studi</title>
-</head>
-<body>
+@extends('layouts.app')
 
-<h1>Tambah Program Studi</h1>
+@section('title', 'Tambah Program Studi')
+@section('page_title', 'Tambah Program Studi')
 
-@include('admin.program-studi._form')
-
-</body>
-</html>
+@section('content')
+<div class="sk-dashboard">
+    <section class="sk-hero">
+        <div>
+            <h2>Tambah Program Studi</h2>
+            <p>Masukkan informasi program studi baru.</p>
+        </div>
+    </section>
+    <section style="margin-top:24px;padding:24px;background:white;border-radius:14px;">
+        <form action="{{ route('admin.program-studi.store') }}" method="POST">
+            @csrf
+            @include('admin.program-studi._form')
+        </form>
+    </section>
+</div>
+@endsection

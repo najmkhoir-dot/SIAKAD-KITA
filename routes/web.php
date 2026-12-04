@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\ProgramStudiController;
 use App\Http\Controllers\Admin\PeriodeAkademikController;
 use App\Http\Controllers\Admin\MasterDataController;
 use App\Http\Controllers\Admin\JadwalController;
+use App\Http\Controllers\Admin\ModeSimulasiController;
 
 /*
 |--------------------------------------------------------------------------
@@ -97,6 +98,17 @@ Route::middleware('auth')->group(function () {
         ->name('admin.')
         ->group(function () {
 
+            Route::get('/mode-simulasi', [ModeSimulasiController::class, 'index'])
+                ->name('mode-simulasi.index');
+
+            Route::post('/mode-simulasi/aktifkan', [ModeSimulasiController::class, 'activate'])
+                ->name('mode-simulasi.aktifkan');
+
+            Route::post('/mode-simulasi/keluar', [ModeSimulasiController::class, 'exit'])
+                ->name('mode-simulasi.keluar');
+
+
+
             Route::get('/dashboard', function () {
                 return view('dashboard.admin');
             })->name('dashboard');
@@ -172,6 +184,10 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/jadwal', [\App\Http\Controllers\Dosen\JadwalDosenController::class, 'index'])
             ->name('jadwal.index');
+
+        Route::get('/mahasiswa-bimbingan', [\App\Http\Controllers\Dosen\MahasiswaBimbinganController::class, 'index'])
+            ->name('mahasiswa-bimbingan.index');
+
 
         Route::get('/frs', [\App\Http\Controllers\Dosen\FrsDosenController::class, 'index'])
             ->name('frs.index');

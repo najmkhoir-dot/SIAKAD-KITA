@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Dosen;
 
+use App\Support\SimulationContext;
+
 use App\Http\Controllers\Controller;
 use App\Models\Dosen;
 use App\Models\PeriodeAkademik;
@@ -11,9 +13,7 @@ class JadwalDosenController extends Controller
 {
     public function index()
     {
-        $dosen = Dosen::where('user_id', auth()->id())
-            ->where('status', 'aktif')
-            ->firstOrFail();
+        $dosen = SimulationContext::dosen();
 
         $periode = PeriodeAkademik::where('is_active', true)->first();
 

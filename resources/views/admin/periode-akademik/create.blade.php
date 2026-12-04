@@ -1,29 +1,21 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Tambah Periode Akademik</title>
-</head>
-<body>
+@extends('layouts.app')
 
-<h1>Tambah Periode Akademik</h1>
+@section('title', 'Tambah Periode Akademik')
+@section('page_title', 'Tambah Periode Akademik')
 
-<a href="{{ route('admin.periode-akademik.index') }}">Kembali ke Daftar Periode</a>
-
-<hr>
-
-@if ($errors->any())
-    <div style="color:red;">
-        <strong>Periksa kembali input berikut:</strong>
-        <ul>
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
-
-@include('admin.periode-akademik._form')
-
-</body>
-</html>
+@section('content')
+<div class="sk-dashboard">
+    <section class="sk-hero">
+        <div>
+            <h2>Tambah Periode Akademik</h2>
+            <p>Masukkan informasi periode akademik baru.</p>
+        </div>
+    </section>
+    <section style="margin-top:24px;padding:24px;background:white;border-radius:14px;">
+        <form action="{{ route('admin.periode-akademik.store') }}" method="POST">
+            @csrf
+            @include('admin.periode-akademik._form')
+        </form>
+    </section>
+</div>
+@endsection

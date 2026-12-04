@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Mahasiswa;
 
+use App\Support\SimulationContext;
+
 use App\Http\Controllers\Controller;
 use App\Models\Mahasiswa;
 use App\Models\Tagihan;
@@ -14,9 +16,7 @@ class PembayaranMahasiswaController extends Controller
 {
     public function index()
     {
-        $mahasiswa = Mahasiswa::where('user_id', auth()->id())
-            ->where('status', 'aktif')
-            ->firstOrFail();
+        $mahasiswa = SimulationContext::mahasiswa();
 
         $tagihan = Tagihan::with(['periodeAkademik', 'pembayaran'])
             ->where('mahasiswa_id', $mahasiswa->id)
@@ -35,9 +35,7 @@ class PembayaranMahasiswaController extends Controller
             'metode_pembayaran' => ['required', 'in:transfer_simulasi,qr_simulasi,tunai_simulasi'],
         ]);
 
-        $mahasiswa = Mahasiswa::where('user_id', auth()->id())
-            ->where('status', 'aktif')
-            ->firstOrFail();
+        $mahasiswa = SimulationContext::mahasiswa();
 
         DB::transaction(function () use ($id, $mahasiswa, $request) {
             $tagihan = Tagihan::where('mahasiswa_id', $mahasiswa->id)

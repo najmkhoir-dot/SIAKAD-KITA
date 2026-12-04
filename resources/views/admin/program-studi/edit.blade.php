@@ -1,14 +1,22 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Edit Program Studi</title>
-</head>
-<body>
+@extends('layouts.app')
 
-<h1>Edit Program Studi</h1>
+@section('title', 'Edit Program Studi')
+@section('page_title', 'Edit Program Studi')
 
-@include('admin.program-studi._form')
-
-</body>
-</html>
+@section('content')
+<div class="sk-dashboard">
+    <section class="sk-hero">
+        <div>
+            <h2>Edit Program Studi</h2>
+            <p>Perbarui informasi program studi.</p>
+        </div>
+    </section>
+    <section style="margin-top:24px;padding:24px;background:white;border-radius:14px;">
+        <form action="{{ route('admin.program-studi.update', $programStudi->id) }}" method="POST">
+            @csrf
+            @method('PUT')
+            @include('admin.program-studi._form')
+        </form>
+    </section>
+</div>
+@endsection

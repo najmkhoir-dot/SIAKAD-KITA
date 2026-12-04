@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Mahasiswa;
 
+use App\Support\SimulationContext;
+
 
 use App\Http\Controllers\Controller;
 use App\Models\Frs;
@@ -16,9 +18,7 @@ class FrsMahasiswaController extends Controller
 {
     public function index()
     {
-        $mahasiswa = Mahasiswa::where('user_id', auth()->id())
-            ->where('status', 'aktif')
-            ->firstOrFail();
+        $mahasiswa = SimulationContext::mahasiswa();
 
         $periode = PeriodeAkademik::where('is_active', true)->firstOrFail();
 
@@ -78,9 +78,7 @@ class FrsMahasiswaController extends Controller
             'jadwal_ids.*' => ['required', 'integer', 'distinct'],
         ]);
 
-        $mahasiswa = Mahasiswa::where('user_id', auth()->id())
-            ->where('status', 'aktif')
-            ->firstOrFail();
+        $mahasiswa = SimulationContext::mahasiswa();
 
         $periode = PeriodeAkademik::where('is_active', true)->firstOrFail();
 

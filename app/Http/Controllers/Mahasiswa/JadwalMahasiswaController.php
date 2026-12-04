@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Mahasiswa;
 
+use App\Support\SimulationContext;
+
 use App\Http\Controllers\Controller;
 use App\Models\Mahasiswa;
 use App\Models\PeriodeAkademik;
@@ -11,9 +13,7 @@ class JadwalMahasiswaController extends Controller
 {
     public function index()
     {
-        $mahasiswa = Mahasiswa::where('user_id', auth()->id())
-            ->where('status', 'aktif')
-            ->firstOrFail();
+        $mahasiswa = SimulationContext::mahasiswa();
 
         $periode = PeriodeAkademik::where('is_active', true)->first();
 

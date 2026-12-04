@@ -1,56 +1,70 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Pembayaran - SIAKAD-KITA</title>
-    <style>
-        body{font-family:Arial;background:#f4f6fb;color:#263247;margin:0;padding:25px}
-        .container{max-width:1100px;margin:auto}
-        .card{background:white;padding:22px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 10px #0000000d}
-        table{width:100%;border-collapse:collapse}
-        th,td{padding:12px;border-bottom:1px solid #e8ebf0;text-align:left}
-        th{background:#f0f3f9}
-        button{background:#2457c5;color:white;border:0;border-radius:7px;padding:10px 15px;cursor:pointer}
-        select{padding:9px;border:1px solid #ccd2dc;border-radius:6px}
-        .success{background:#e5f8ed;padding:12px;color:#176b39;border-radius:7px}
-        .warning{color:#9a6700}.green{color:#16834a}.red{color:#c43b3b}
-        @media(max-width:700px){.table-wrap{overflow-x:auto}}
-    </style>
-</head>
-<body>
-<div class="container">
-    <h2>Tagihan dan Pembayaran</h2>
+@extends('layouts.app')
 
-    <div class="card">
-        <strong>{{ $mahasiswa->nama_lengkap }}</strong>
-        <p>NIM: {{ $mahasiswa->nim }}</p>
-    </div>
+@section('title', 'Tagihan dan Pembayaran')
+@section('page_title', 'Tagihan dan Pembayaran')
+
+@push('head')
+<style>
+.module-page{display:flex;flex-direction:column;gap:20px}
+.module-card{background:#fff;border:1px solid #e8edf5;border-radius:16px;padding:22px;box-shadow:0 3px 12px rgba(25,45,80,.04)}
+.module-info{background:#f3f7fd;border-radius:11px;padding:17px;color:#43516a}
+.module-button{border:0;border-radius:8px;padding:10px 16px;background:#315fa8;color:#fff;font-weight:600;font-size:12px;cursor:pointer}
+.module-field{padding:10px 12px;border:1px solid #dce3ed;border-radius:8px;background:#fff;font-size:13px}
+.module-status{display:inline-block;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700;background:#fff4dc;color:#946200}
+.module-paid{background:#e5f8ed;color:#176b39}
+.module-rejected{background:#ffe9e9;color:#a32020}
+.module-muted{color:#718096;font-size:13px}
+.module-divider{border:0;border-top:1px solid #edf0f5;margin:17px 0}
+</style>
+@endpush
+
+@section('content')
+<div class="sk-dashboard module-page">
+    <section class="sk-hero">
+        <div>
+            <h2>Tagihan dan Pembayaran</h2>
+            <p>Periksa tagihan akademik dan ajukan pembayaran melalui metode simulasi.</p>
+        </div>
+    </section>
+
+    <section class="module-info">
+        <strong>{{ $mahasiswa->nama_lengkap }}</strong><br>
+        NIM: {{ $mahasiswa->nim }}
+    </section>
 
     @if(session('success'))
-        <p class="success">{{ session('success') }}</p>
+        <div class="module-alert module-success">{{ session('success') }}</div>
     @endif
-
+    @if(session('error'))
+        <div class="module-alert module-error">{{ session('error') }}</div>
+    @endif
     @if($errors->any())
-        <div class="card">
+        <div class="module-alert module-error">
             @foreach($errors->all() as $error)
-                <p class="red">{{ $error }}</p>
+                <div>{{ $error }}</div>
             @endforeach
         </div>
     @endif
 
     @forelse($tagihan as $item)
-        <div class="card">
-            <h3>{{ $item->jenis_tagihan }}</h3>
-            <p>Kode tagihan: {{ $item->kode_tagihan }}</p>
-            <h2>Rp{{ number_format($item->nominal, 0, ',', '.') }}</h2>
-            <p>Periode: {{ $item->periodeAkademik->kode_periode ?? '-' }}</p>
-            <p>Jatuh tempo: {{ $item->tanggal_jatuh_tempo?->format('d-m-Y') ?? '-' }}</p>
+        <section class="module-card">
+            <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+                <div>
+                    <h3 style="margin:0 0 8px">{{ $item->jenis_tagihan }}</h3>
+                    <p class="module-muted" style="margin:0">Kode tagihan: {{ $item->kode_tagihan }}</p>
+                </div>
+                <span class="module-status {{ $item->status === 'lunas' ? 'module-paid' : '' }}">
+                    {{ strtoupper(str_replace('_',' ',$item->status)) }}
+                </span>
+            </div>
 
-            <p>Status tagihan:
-                <strong class="{{ $item->status === 'lunas' ? 'green' : 'warning' }}">
-                    {{ strtoupper(str_replace('_', ' ', $item->status)) }}
-                </strong>
+            <h2 style="color:#315fa8;margin:18px 0">
+                Rp{{ number_format($item->nominal,0,',','.') }}
+            </h2>
+
+            <p class="module-muted">
+                Periode: {{ $item->periodeAkademik->kode_periode ?? '-' }}<br>
+                Jatuh tempo: {{ $item->tanggal_jatuh_tempo?->format('d-m-Y') ?? '-' }}
             </p>
 
             @if($item->keterangan)
@@ -58,12 +72,15 @@
             @endif
 
             @foreach($item->pembayaran as $transaksi)
-                <hr>
-                <p>Kode transaksi: {{ $transaksi->kode_transaksi }}</p>
-                <p>Metode: {{ str_replace('_', ' ', $transaksi->metode_pembayaran) }}</p>
-                <p>Status transaksi: <strong>{{ strtoupper($transaksi->status) }}</strong></p>
+                <hr class="module-divider">
+                <p><strong>Riwayat Transaksi</strong></p>
+                <p class="module-muted">
+                    Kode transaksi: {{ $transaksi->kode_transaksi }}<br>
+                    Metode: {{ str_replace('_',' ',$transaksi->metode_pembayaran) }}<br>
+                    Status: {{ strtoupper($transaksi->status) }}
+                </p>
                 @if($transaksi->keterangan)
-                    <p>Catatan: {{ $transaksi->keterangan }}</p>
+                    <p class="module-muted">Catatan: {{ $transaksi->keterangan }}</p>
                 @endif
             @endforeach
 
@@ -71,28 +88,36 @@
                 $menunggu = $item->pembayaran->contains('status', 'menunggu');
             @endphp
 
+            <hr class="module-divider">
+
             @if($item->status === 'belum_lunas' && !$menunggu)
-                <form method="POST" action="{{ route('mahasiswa.pembayaran.store', $item->id) }}">
+                <form method="POST" action="{{ route('mahasiswa.pembayaran.store', $item->id) }}"
+                      style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
                     @csrf
-                    <label>Metode pembayaran simulasi:</label>
-                    <select name="metode_pembayaran" required>
-                        <option value="transfer_simulasi">Transfer bank (simulasi)</option>
-                        <option value="qr_simulasi">QR pembayaran (simulasi)</option>
-                        <option value="tunai_simulasi">Tunai (simulasi)</option>
-                    </select>
-                    <button type="submit">Ajukan Pembayaran</button>
+                    <div>
+                        <label for="metode_pembayaran_{{ $item->id }}"
+                               style="display:block;margin-bottom:7px;font-size:13px;font-weight:600">
+                            Metode pembayaran simulasi
+                        </label>
+                        <select class="module-field" name="metode_pembayaran"
+                                id="metode_pembayaran_{{ $item->id }}" required>
+                            <option value="transfer_simulasi">Transfer bank (simulasi)</option>
+                            <option value="qr_simulasi">QR pembayaran (simulasi)</option>
+                            <option value="tunai_simulasi">Tunai (simulasi)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="module-button">Ajukan Pembayaran</button>
                 </form>
             @elseif($menunggu)
-                <p class="warning">Pembayaran sedang menunggu verifikasi admin.</p>
+                <span class="module-status">Pembayaran menunggu verifikasi admin</span>
             @else
-                <p class="green"><strong>Tagihan sudah lunas.</strong></p>
+                <span class="module-status module-paid">Tagihan sudah lunas</span>
             @endif
-        </div>
+        </section>
     @empty
-        <div class="card">Belum ada tagihan untuk akun mahasiswa ini.</div>
+        <section class="module-card">
+            <p class="module-muted">Belum ada tagihan untuk akun mahasiswa ini.</p>
+        </section>
     @endforelse
-
-    <a href="{{ route('mahasiswa.dashboard') }}">Kembali ke Dashboard</a>
 </div>
-</body>
-</html>
+@endsection

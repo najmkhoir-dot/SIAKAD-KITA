@@ -1,180 +1,161 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Jadwal Kuliah - SIAKAD-KITA</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 30px; background: #f5f6fa; color: #222; }
-        .container { max-width: 1200px; margin: auto; }
-        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-        .btn { display: inline-block; padding: 10px 14px; background: #2457a7; color: white; text-decoration: none; border: 0; border-radius: 5px; cursor: pointer; }
-        .btn-danger { background: #c0392b; }
-        .alert { padding: 12px; margin: 15px 0; border-radius: 5px; background: #dff0df; }
-        .alert-error { background: #f8dddd; }
-        .table-wrap { overflow-x: auto; background: white; padding: 12px; border-radius: 8px; margin-top: 20px; }
-        table { width: 100%; border-collapse: collapse; min-width: 950px; }
-        th, td { padding: 12px; border-bottom: 1px solid #ddd; text-align: left; }
-        th { background: #edf1f7; }
-        .status { display: inline-block; padding: 5px 9px; border-radius: 12px; font-size: 12px; background: #e7e7e7; }
-        .aktif { background: #d8f3dc; color: #176b35; }
-        .berlangsung { background: #dbeafe; color: #1d4ed8; }
-        .selesai { background: #e5e7eb; color: #555; }
-        .aksi { display: flex; gap: 6px; align-items: center; }
-        form { display: inline; }
-    </style>
-</head>
-<body>
-<div class="container">
-    <div class="header">
+@extends('layouts.app')
+
+@section('title', 'Jadwal Kuliah')
+@section('page_title', 'Pengelolaan Jadwal Kuliah')
+
+@section('content')
+<div class="sk-dashboard">
+    <div class="sk-hero">
         <div>
-            <h1>Pengelolaan Jadwal Kuliah</h1>
+            <h2>Pengelolaan Jadwal Kuliah</h2>
             <p>Jadwal kuliah dan penggunaan ruangan terintegrasi.</p>
-            <p>Waktu sistem: <strong id="jam-sekarang"></strong> WIB</p>
+            <p style="margin-top:10px;">Waktu sistem: <strong id="jam-sekarang">Memuat waktu...</strong> WIB</p>
         </div>
-        <div>
-            <a href="{{ route('admin.dashboard') }}" class="btn">Dashboard</a>
-            <a href="{{ route('admin.jadwal.create') }}" class="btn">+ Tambah Jadwal</a>
-        </div>
+        <a href="{{ route('admin.jadwal.create') }}" style="display:inline-block;padding:11px 18px;background:#2457a7;color:white;text-decoration:none;border-radius:9px;font-weight:600;">
+            + Tambah Jadwal
+        </a>
     </div>
 
-    @if(session('success'))
-        <div class="alert">{{ session('success') }}</div>
-    @endif
-
-    @if(session('error'))
-        <div class="alert alert-error">{{ session('error') }}</div>
-    @endif
-
-    @if($errors->any())
-        <div class="alert alert-error">
-            <strong>Terjadi kesalahan:</strong>
-            <ul>
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
+    <div style="background:white;border:1px solid #e5eaf2;border-radius:16px;padding:20px;margin-top:22px;box-shadow:0 4px 15px rgba(15,23,42,.04);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
+            <div>
+                <h3 style="margin:0;color:#172554;">Daftar Jadwal Kuliah</h3>
+                <p style="margin:5px 0 0;color:#64748b;font-size:13px;">Informasi mata kuliah, dosen, ruangan, dan waktu perkuliahan.</p>
+            </div>
+            <span style="padding:7px 12px;border-radius:20px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:600;">
+                {{ $jadwal->total() }} Jadwal
+            </span>
         </div>
-    @endif
 
-    <div class="table-wrap">
-        <table>
-            <thead>
-            <tr>
-                <th>No.</th>
-                <th>Mata Kuliah</th>
-                <th>Kelas</th>
-                <th>Dosen</th>
-                <th>Ruangan</th>
-                <th>Hari</th>
-                <th>Waktu</th>
-                <th>Periode</th>
-                <th>Status Waktu</th>
-                <th>Aksi</th>
-            </tr>
-            </thead>
-            <tbody>
-            @forelse($jadwal as $i => $item)
-                @php
-                    $hariMap = [
-                        'Monday' => 'senin',
-                        'Tuesday' => 'selasa',
-                        'Wednesday' => 'rabu',
-                        'Thursday' => 'kamis',
-                        'Friday' => 'jumat',
-                        'Saturday' => 'sabtu',
-                        'Sunday' => 'minggu',
-                    ];
+        <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;min-width:1050px;">
+                <thead>
+                <tr style="background:#f1f5f9;color:#475569;">
+                    <th style="padding:12px;text-align:left;">No.</th>
+                    <th style="padding:12px;text-align:left;">Mata Kuliah</th>
+                    <th style="padding:12px;text-align:left;">Kelas</th>
+                    <th style="padding:12px;text-align:left;">Dosen</th>
+                    <th style="padding:12px;text-align:left;">Ruangan</th>
+                    <th style="padding:12px;text-align:left;">Hari</th>
+                    <th style="padding:12px;text-align:left;">Waktu</th>
+                    <th style="padding:12px;text-align:left;">Periode</th>
+                    <th style="padding:12px;text-align:left;">Status Waktu</th>
+                    <th style="padding:12px;text-align:left;">Aksi</th>
+                </tr>
+                </thead>
+                <tbody>
+                @forelse($jadwal as $i => $item)
+                    @php
+                        $hariMap = [
+                            'Monday' => 'senin',
+                            'Tuesday' => 'selasa',
+                            'Wednesday' => 'rabu',
+                            'Thursday' => 'kamis',
+                            'Friday' => 'jumat',
+                            'Saturday' => 'sabtu',
+                            'Sunday' => 'minggu',
+                        ];
 
-                    $hariSekarang = $hariMap[now()->format('l')];
+                        $hariSekarang = $hariMap[now()->format('l')];
+                        $periode = $item->periodeAkademik;
 
-                    $periode = $item->periodeAkademik;
-                    $dalamPeriode = $periode
-                        && $periode->is_active
-                        && now()->toDateString() >= $periode->tanggal_mulai->toDateString()
-                        && now()->toDateString() <= $periode->tanggal_selesai->toDateString();
+                        $dalamPeriode = $periode
+                            && $periode->is_active
+                            && now()->toDateString() >= $periode->tanggal_mulai->toDateString()
+                            && now()->toDateString() <= $periode->tanggal_selesai->toDateString();
 
-                    $statusWaktu = 'Terjadwal';
-                    $kelasSedangBerlangsung = false;
+                        $statusWaktu = 'Terjadwal';
+                        $kelasSedangBerlangsung = false;
 
-                    if ($dalamPeriode && $item->hari === $hariSekarang) {
-                        $jamSekarang = now()->format('H:i:s');
-                        $jamMulai = substr($item->jam_mulai, 0, 8);
-                        $jamSelesai = substr($item->jam_selesai, 0, 8);
+                        if ($dalamPeriode && $item->hari === $hariSekarang) {
+                            $jamSekarang = now()->format('H:i:s');
+                            $jamMulai = substr($item->jam_mulai, 0, 8);
+                            $jamSelesai = substr($item->jam_selesai, 0, 8);
 
-                        if ($jamSekarang < $jamMulai) {
-                            $statusWaktu = 'Akan berlangsung';
-                        } elseif ($jamSekarang < $jamSelesai) {
-                            $statusWaktu = 'Sedang berlangsung';
-                            $kelasSedangBerlangsung = true;
-                        } else {
-                            $statusWaktu = 'Selesai';
+                            if ($jamSekarang < $jamMulai) {
+                                $statusWaktu = 'Akan berlangsung';
+                            } elseif ($jamSekarang < $jamSelesai) {
+                                $statusWaktu = 'Sedang berlangsung';
+                                $kelasSedangBerlangsung = true;
+                            } else {
+                                $statusWaktu = 'Selesai';
+                            }
                         }
-                    }
 
-                    if ($item->status !== 'aktif') {
-                        $statusWaktu = 'Tidak aktif';
-                    }
-                @endphp
-                <tr>
-                    <td>{{ $jadwal->firstItem() + $i }}</td>
-                    <td>
-                        <strong>{{ $item->mataKuliah->nama_mk ?? '-' }}</strong><br>
-                        <small>{{ $item->mataKuliah->kode_mk ?? '-' }}</small>
-                    </td>
-                    <td>{{ $item->kode_kelas }}</td>
-                    <td>{{ $item->dosen->nama_lengkap ?? '-' }}</td>
-                    <td>
-                        <strong>{{ $item->ruang->nama_ruang ?? '-' }}</strong><br>
-                        <small>{{ $item->ruang->kode_ruang ?? '-' }}</small>
-                    </td>
-                    <td>{{ ucfirst($item->hari) }}</td>
-                    <td>{{ substr($item->jam_mulai, 0, 5) }}–{{ substr($item->jam_selesai, 0, 5) }}</td>
-                    <td>{{ $periode->kode_periode ?? '-' }}</td>
-                    <td>
-                        <span class="status {{ $kelasSedangBerlangsung ? 'berlangsung' : ($statusWaktu === 'Selesai' ? 'selesai' : ($statusWaktu === 'Akan berlangsung' ? 'aktif' : '')) }}">
-                            {{ $statusWaktu }}
-                        </span>
-                    </td>
-                    <td>
-                        <div class="aksi">
-                            <a href="{{ route('admin.jadwal.edit', $item->id) }}" class="btn">Edit</a>
-                            <form action="{{ route('admin.jadwal.destroy', $item->id) }}" method="POST"
-                                  onsubmit="return confirm('Yakin ingin menghapus jadwal ini?')">
+                        if ($item->status !== 'aktif') {
+                            $statusWaktu = 'Tidak aktif';
+                        }
+
+                        $warnaStatus = match($statusWaktu) {
+                            'Sedang berlangsung' => ['#dbeafe', '#1d4ed8'],
+                            'Akan berlangsung' => ['#dcfce7', '#166534'],
+                            'Selesai' => ['#e2e8f0', '#475569'],
+                            'Tidak aktif' => ['#fee2e2', '#991b1b'],
+                            default => ['#f1f5f9', '#475569'],
+                        };
+                    @endphp
+                    <tr style="border-bottom:1px solid #e2e8f0;">
+                        <td style="padding:12px;">{{ $jadwal->firstItem() + $i }}</td>
+                        <td style="padding:12px;">
+                            <strong>{{ $item->mataKuliah->nama_mk ?? '-' }}</strong><br>
+                            <small style="color:#64748b;">{{ $item->mataKuliah->kode_mk ?? '-' }}</small>
+                        </td>
+                        <td style="padding:12px;">{{ $item->kode_kelas }}</td>
+                        <td style="padding:12px;">{{ $item->dosen->nama_lengkap ?? '-' }}</td>
+                        <td style="padding:12px;">
+                            <strong>{{ $item->ruang->nama_ruang ?? '-' }}</strong><br>
+                            <small style="color:#64748b;">{{ $item->ruang->kode_ruang ?? '-' }}</small>
+                        </td>
+                        <td style="padding:12px;">{{ ucfirst($item->hari) }}</td>
+                        <td style="padding:12px;white-space:nowrap;">{{ substr($item->jam_mulai, 0, 5) }}–{{ substr($item->jam_selesai, 0, 5) }}</td>
+                        <td style="padding:12px;">{{ $periode->kode_periode ?? '-' }}</td>
+                        <td style="padding:12px;">
+                            <span style="display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:600;background:{{ $warnaStatus[0] }};color:{{ $warnaStatus[1] }};">
+                                {{ $statusWaktu }}
+                            </span>
+                        </td>
+                        <td style="padding:12px;white-space:nowrap;">
+                            <a href="{{ route('admin.jadwal.edit', $item->id) }}" style="color:#2563eb;text-decoration:none;font-weight:600;margin-right:8px;">Edit</a>
+                            <form action="{{ route('admin.jadwal.destroy', $item->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Yakin ingin menghapus jadwal ini?')">
                                 @csrf
                                 @method('DELETE')
-                                <button class="btn btn-danger" type="submit">Hapus</button>
+                                <button type="submit" style="border:0;background:none;color:#dc2626;font-weight:600;cursor:pointer;padding:0;">Hapus</button>
                             </form>
-                        </div>
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="10" style="text-align:center">Belum ada jadwal kuliah.</td>
-                </tr>
-            @endforelse
-            </tbody>
-        </table>
-        <div style="margin-top: 15px;">
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="10" style="padding:30px;text-align:center;color:#64748b;">Belum ada jadwal kuliah.</td>
+                    </tr>
+                @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top:20px;">
             {{ $jadwal->links() }}
         </div>
     </div>
 </div>
+@endsection
 
+@push('scripts')
 <script>
     function perbaruiJam() {
         const sekarang = new Date();
-        document.getElementById('jam-sekarang').textContent =
-            new Intl.DateTimeFormat('id-ID', {
+        const elemenJam = document.getElementById('jam-sekarang');
+
+        if (elemenJam) {
+            elemenJam.textContent = new Intl.DateTimeFormat('id-ID', {
                 timeZone: 'Asia/Jakarta',
                 dateStyle: 'full',
                 timeStyle: 'medium'
             }).format(sekarang);
+        }
     }
 
     perbaruiJam();
     setInterval(perbaruiJam, 1000);
     setInterval(() => location.reload(), 60000);
 </script>
-</body>
-</html>
+@endpush

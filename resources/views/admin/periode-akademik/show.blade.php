@@ -1,57 +1,30 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Detail Periode Akademik</title>
-</head>
-<body>
+@extends('layouts.app')
 
-<h1>Detail Periode Akademik</h1>
+@section('title', 'Detail Periode Akademik')
+@section('page_title', 'Detail Periode Akademik')
 
-<a href="{{ route('admin.periode-akademik.index') }}">Kembali ke Daftar Periode</a>
-|
-<a href="{{ route('admin.periode-akademik.edit', $periodeAkademik) }}">Edit Periode</a>
-
-<hr>
-
-<table border="1" cellpadding="10" cellspacing="0">
-    <tr>
-        <th>Kode Periode</th>
-        <td>{{ $periodeAkademik->kode_periode }}</td>
-    </tr>
-    <tr>
-        <th>Tahun Akademik</th>
-        <td>{{ $periodeAkademik->tahun_akademik }}</td>
-    </tr>
-    <tr>
-        <th>Semester</th>
-        <td>{{ ucfirst($periodeAkademik->semester) }}</td>
-    </tr>
-    <tr>
-        <th>Tanggal Mulai</th>
-        <td>{{ $periodeAkademik->tanggal_mulai->format('d-m-Y') }}</td>
-    </tr>
-    <tr>
-        <th>Tanggal Selesai</th>
-        <td>{{ $periodeAkademik->tanggal_selesai->format('d-m-Y') }}</td>
-    </tr>
-    <tr>
-        <th>Status</th>
-        <td>{{ str_replace('_', ' ', ucfirst($periodeAkademik->status)) }}</td>
-    </tr>
-    <tr>
-        <th>Periode Aktif</th>
-        <td>{{ $periodeAkademik->is_active ? 'Aktif' : 'Tidak Aktif' }}</td>
-    </tr>
-    <tr>
-        <th>Dibuat</th>
-        <td>{{ $periodeAkademik->created_at->format('d-m-Y H:i') }}</td>
-    </tr>
-    <tr>
-        <th>Terakhir Diperbarui</th>
-        <td>{{ $periodeAkademik->updated_at->format('d-m-Y H:i') }}</td>
-    </tr>
-</table>
-
-</body>
-</html>
+@section('content')
+<div class="sk-dashboard">
+    <section class="sk-hero">
+        <div>
+            <h2>Detail Periode Akademik</h2>
+            <p>Informasi lengkap periode akademik.</p>
+        </div>
+    </section>
+    <section style="margin-top:24px;padding:24px;background:white;border-radius:14px;">
+        <table style="width:100%;border-collapse:collapse;">
+            <tr><th style="padding:14px;text-align:left;width:220px;">Kode Periode</th><td style="padding:14px;">{{ $periodeAkademik->kode_periode }}</td></tr>
+            <tr><th style="padding:14px;text-align:left;">Tahun Akademik</th><td style="padding:14px;">{{ $periodeAkademik->tahun_akademik }}</td></tr>
+            <tr><th style="padding:14px;text-align:left;">Semester</th><td style="padding:14px;">{{ ucfirst($periodeAkademik->semester) }}</td></tr>
+            <tr><th style="padding:14px;text-align:left;">Tanggal Mulai</th><td style="padding:14px;">{{ $periodeAkademik->tanggal_mulai?->format('d-m-Y') }}</td></tr>
+            <tr><th style="padding:14px;text-align:left;">Tanggal Selesai</th><td style="padding:14px;">{{ $periodeAkademik->tanggal_selesai?->format('d-m-Y') }}</td></tr>
+            <tr><th style="padding:14px;text-align:left;">Status</th><td style="padding:14px;">{{ ucfirst(str_replace('_', ' ', $periodeAkademik->status)) }}</td></tr>
+            <tr><th style="padding:14px;text-align:left;">Periode Aktif</th><td style="padding:14px;">{{ $periodeAkademik->is_active ? 'Ya' : 'Tidak' }}</td></tr>
+        </table>
+        <div style="display:flex;gap:12px;margin-top:24px;">
+            <a href="{{ route('admin.periode-akademik.edit', $periodeAkademik->id) }}" class="sk-card-action">Edit Data</a>
+            <a href="{{ route('admin.periode-akademik.index') }}">Kembali</a>
+        </div>
+    </section>
+</div>
+@endsection
