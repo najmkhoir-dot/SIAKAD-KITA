@@ -7,6 +7,7 @@ use App\Models\KelasPengganti;
 use App\Models\PeminjamanRuang;
 use App\Models\PeriodeAkademik;
 use App\Models\Ruang;
+use App\Support\SimulationContext;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -172,7 +173,7 @@ class PeminjamanRuangController extends Controller
     public function store(Request $request)
     {
         abort_unless(
-            in_array($request->user()->role, ['mahasiswa', 'dosen']),
+            in_array(SimulationContext::role(), ['mahasiswa', 'dosen']),
             403
         );
 
@@ -234,7 +235,7 @@ class PeminjamanRuangController extends Controller
 
         PeminjamanRuang::create([
             ...$validated,
-            'user_id' => $request->user()->id,
+            'user_id' => SimulationContext::userId(),
             'status' => 'menunggu',
         ]);
 
@@ -246,7 +247,7 @@ class PeminjamanRuangController extends Controller
     public function mine(Request $request)
     {
         $peminjaman = PeminjamanRuang::with('ruang', 'adminPenyetuju')
-            ->where('user_id', $request->user()->id)
+            ->where('user_id', SimulationContext::userId())
             ->latest()
             ->paginate(10);
 
