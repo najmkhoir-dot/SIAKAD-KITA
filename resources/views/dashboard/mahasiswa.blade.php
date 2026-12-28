@@ -36,6 +36,13 @@
             <span class="sk-card-action">Buka FRS →</span>
         </a>
 
+        <a href="{{ route('mahasiswa.bimbingan.index') }}" class="sk-feature-card">
+            <span class="sk-card-icon">🧑‍🏫</span>
+            <h3>Pengajuan Bimbingan</h3>
+            <p>Ajukan konsultasi akademik kepada dosen wali dan pantau statusnya.</p>
+            <span class="sk-card-action">Ajukan bimbingan →</span>
+        </a>
+
         <a href="{{ route('mahasiswa.pembayaran.index') }}" class="sk-feature-card">
             <span class="sk-card-icon">💳</span>
             <h3>Pembayaran</h3>

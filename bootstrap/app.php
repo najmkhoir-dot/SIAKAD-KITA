@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AuditActivityMiddleware;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -14,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'role' => RoleMiddleware::class,
+        ]);
+
+        $middleware->web(append: [
+            AuditActivityMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

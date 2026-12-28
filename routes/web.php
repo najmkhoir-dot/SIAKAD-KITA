@@ -222,4 +222,62 @@ Route::middleware('auth')->group(function () {
         Route::post('/pembayaran/{id}', [\App\Http\Controllers\Mahasiswa\PembayaranMahasiswaController::class, 'store'])
             ->name('pembayaran.store');
     });
+}); 
+/*
+|--------------------------------------------------------------------------
+| Modul Kelas Pengganti, Bimbingan, Audit Log, dan Generator
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth')->group(function () {
+
+    Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/kelas-pengganti', [\App\Http\Controllers\Admin\KelasPenggantiController::class, 'index'])
+            ->name('kelas-pengganti.index');
+
+        Route::patch('/kelas-pengganti/{kelasPengganti}/setujui', [\App\Http\Controllers\Admin\KelasPenggantiController::class, 'approve'])
+            ->name('kelas-pengganti.approve');
+
+        Route::patch('/kelas-pengganti/{kelasPengganti}/tolak', [\App\Http\Controllers\Admin\KelasPenggantiController::class, 'reject'])
+            ->name('kelas-pengganti.reject');
+
+        Route::get('/audit-log', [\App\Http\Controllers\Admin\AuditLogController::class, 'index'])
+            ->name('audit-log.index');
+
+        Route::get('/generator-jadwal', [\App\Http\Controllers\Admin\GeneratorJadwalController::class, 'index'])
+            ->name('generator-jadwal.index');
+
+        Route::post('/generator-jadwal', [\App\Http\Controllers\Admin\GeneratorJadwalController::class, 'run'])
+            ->name('generator-jadwal.run');
+    });
+
+    Route::middleware('role:dosen')->prefix('dosen')->name('dosen.')->group(function () {
+        Route::get('/kelas-pengganti', [\App\Http\Controllers\Dosen\KelasPenggantiController::class, 'index'])
+            ->name('kelas-pengganti.index');
+
+        Route::post('/kelas-pengganti', [\App\Http\Controllers\Dosen\KelasPenggantiController::class, 'store'])
+            ->name('kelas-pengganti.store');
+
+        Route::delete('/kelas-pengganti/{kelasPengganti}', [\App\Http\Controllers\Dosen\KelasPenggantiController::class, 'cancel'])
+            ->name('kelas-pengganti.cancel');
+
+        Route::get('/bimbingan', [\App\Http\Controllers\Dosen\BimbinganController::class, 'index'])
+            ->name('bimbingan.index');
+
+        Route::patch('/bimbingan/{bimbingan}', [\App\Http\Controllers\Dosen\BimbinganController::class, 'update'])
+            ->name('bimbingan.update');
+    });
+
+    Route::middleware('role:mahasiswa')->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
+        Route::get('/bimbingan', [\App\Http\Controllers\Mahasiswa\BimbinganController::class, 'index'])
+            ->name('bimbingan.index');
+
+        Route::post('/bimbingan', [\App\Http\Controllers\Mahasiswa\BimbinganController::class, 'store'])
+            ->name('bimbingan.store');
+
+        Route::delete('/bimbingan/{bimbingan}', [\App\Http\Controllers\Mahasiswa\BimbinganController::class, 'cancel'])
+            ->name('bimbingan.cancel');
+    });
 });
+
+
